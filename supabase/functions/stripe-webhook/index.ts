@@ -145,6 +145,18 @@ export function packPaymentFrom(pi: Row): { paymentId: string; gymId: string; us
   return { paymentId: id, gymId, userId, packTypeId, amountPence: num(pi.amount_received) || num(pi.amount) }
 }
 
+/**
+ * Why a paid class pack must not be given, or null if it is fine. The payment's notes name a gym, a member and a pack, but anyone
+ * who controls a Stripe account can write those notes. So the payment must have come through that gym's own Stripe account: a
+ * payment made through gym A's account can never give a pack at gym B. (Within one gym, the owner controls both the price and the
+ * Stripe account, so the amount is not checked here: a price change between the card form and the payment must not refuse a member.)
+ */
+export function packPaymentProblem(eventAccount: string, gymAccount: string): string | null {
+  if (!gymAccount) return 'This gym has no Stripe account'
+  if (!eventAccount || eventAccount !== gymAccount) return "The payment did not come through this gym's Stripe account"
+  return null
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // The function
 // ---------------------------------------------------------------------------------------------------------------
@@ -220,9 +232,16 @@ async function onSubscription(admin: Admin, subId: string, status: string, delet
   return json(200, { ok: true, result: data, emailed })
 }
 
-async function onPackPaid(admin: Admin, pi: Row): Promise<Response> {
+async function onPackPaid(admin: Admin, pi: Row, eventAccount: string): Promise<Response> {
   const paid = packPaymentFrom(pi)
   if (!paid) return json(200, { ok: true, ignored: 'not a class pack payment' })
+  const acct = await admin.from('gym_stripe_accounts').select('stripe_account_id').eq('gym_id', paid.gymId).maybeSingle()
+  const problem = packPaymentProblem(eventAccount, str(obj(acct.data).stripe_account_id))
+  // 200 so Stripe does not keep retrying a payment that will never be accepted; the reason shows in the function's logs.
+  if (problem) {
+    console.error('stripe-webhook class pack refused', JSON.stringify({ payment: paid.paymentId, reason: problem }))
+    return json(200, { ok: false, refused: problem })
+  }
   const { data, error } = await admin.rpc('stripe_record_pack_purchase', {
     p_gym_id: paid.gymId, p_user_id: paid.userId, p_pack_type_id: paid.packTypeId, p_payment_id: paid.paymentId, p_amount_pence: paid.amountPence,
   })
@@ -245,7 +264,7 @@ async function handle(req: Request): Promise<Response> {
     const event = JSON.parse(payload) as Row
     const type = str(event.type)
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }) as unknown as Admin
-    if (type === 'payment_intent.succeeded') return await onPackPaid(admin, obj(obj(event.data).object))
+    if (type === 'payment_intent.succeeded') return await onPackPaid(admin, obj(obj(event.data).object), str(event.account))
     if (type === 'invoice.payment_failed') return await onPaymentFailed(admin, obj(obj(event.data).object))
     if (type === 'customer.subscription.updated' || type === 'customer.subscription.deleted') {
       const sub = obj(obj(event.data).object)
