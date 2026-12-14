@@ -90,7 +90,7 @@ RENDER_BASELINE={
  'admin-shell.css':'ec3d5ab0faee0b01d383fbea29183e604430a53e',
  'admin-frame.css':'4af4cf23fa071d5fb4324bac9a12929428ee316b',
  'admin-embed.js':'ff17ecb14f348764c90b76882e86b5c22033ced0',
- 'admin-frame.js':'a1cba7135bf477045c1e0a9564a1e64e47362f00',
+ 'admin-frame.js':'db369ca3d2f1a853b03a109fc2fcecc135fbd82a',
  'app-stability.js':'5678cb39fc960cbd2e19d5aa43ab75d996d2d130',
  'shared-admin-nav.js':'2dd7d9b8bcf68ef60ccd8684fbb53ede6e2f8d47',
 }
@@ -465,6 +465,11 @@ for page_name in ('index.html','community.html','classes.html','class-setup.html
   if x not in page_text:problems.append(f'{page_name}: embedded admin mode missing: {x}')
 member_view=(ROOT/'member-view-settings.html').read_text(encoding='utf-8')
 if 'href="./member.html?view=member" target="_top"' not in member_view:problems.append('member-view-settings.html: authenticated View as Member must escape persistent admin frame')
+# Every page loads one exact, tested version of the Supabase library, never "the latest 2.x",
+# so a new Supabase release cannot change the live site without a release of ours.
+for page in sorted(ROOT.rglob('*.html'))+sorted(ROOT.glob('*.js')):
+ for v in re.findall(r'@supabase/supabase-js@([^"\'/]+)',page.read_text(encoding='utf-8',errors='ignore')):
+  if not re.fullmatch(r'\d+\.\d+\.\d+',v):problems.append(f'{page.relative_to(ROOT)}: Supabase library is not pinned to an exact version (@{v})')
 if problems:raise SystemExit('HybridOne smoke checks failed:\n- '+'\n- '.join(problems))
 print('HybridOne built-site smoke checks passed')
 

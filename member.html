@@ -57,10 +57,10 @@
 <script type="module">
 let createClient;
 try{
-  ({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+  ({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm'));
 }catch(primaryError){
   try{
-    ({createClient}=await import('https://esm.sh/@supabase/supabase-js@2'));
+    ({createClient}=await import('https://esm.sh/@supabase/supabase-js@2.117.3'));
   }catch(fallbackError){
     throw new Error('Could not load the HybridOne data client. Please refresh and try again.');
   }

@@ -9,7 +9,7 @@
 <main class="main"><button id="mobileMenuBtn" class="mobile-menu-btn"><i class="hi hi-menu" aria-hidden="true"></i></button><div id="mobileNavBackdrop" class="mobile-nav-backdrop"></div><header class="top"><div><div class="eyebrow">Community</div><h1>Social</h1><div class="muted">Share updates and cheer on the people at your gym.</div></div><div class="userchip"><div id="topAvatar" class="avatar">H</div><div><b id="topName"></b><div id="topEmail" style="font-size:12px;color:var(--hybrid-muted)"></div></div></div></header>
 <div class="feed-wrap"><section class="composer"><div class="composer-row"><div id="myAvatar" class="avatar">H</div><textarea id="postBody" maxlength="5000" placeholder="Share something with your gym..."></textarea></div><div class="composer-actions"><button id="postBtn" class="btn primary">Post</button></div><div id="postMsg" class="msg"></div></section><div id="feed"></div></div></main></div>
 <script type="module">
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm';
 const sb=createClient('https://mzgnhmeydhhpzgxlgudh.supabase.co','sb_publishable_sxWDz2XL-BB5oXbPOR-1zg_XROZYWdD');const $=id=>document.getElementById(id);let gymId,userId,role,profiles=new Map(),me={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 function initials(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
