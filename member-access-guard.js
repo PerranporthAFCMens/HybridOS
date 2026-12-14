@@ -19,8 +19,8 @@
  function makeClient(){
   if(!clientPromise)clientPromise=(async()=>{
    let createClient;
-   try{({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'))}
-   catch(e){({createClient}=await import('https://esm.sh/@supabase/supabase-js@2'))}
+   try{({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm'))}
+   catch(e){({createClient}=await import('https://esm.sh/@supabase/supabase-js@2.117.3'))}
    return createClient(SUPABASE_URL,SUPABASE_KEY);
   })();
   return clientPromise;

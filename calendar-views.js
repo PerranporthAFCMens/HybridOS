@@ -1,6 +1,6 @@
 (async function(){
   if(!location.pathname.endsWith('/classes.html'))return;
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm');
   const sb=createClient('https://mzgnhmeydhhpzgxlgudh.supabase.co','sb_publishable_sxWDz2XL-BB5oXbPOR-1zg_XROZYWdD');
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   let gymId=null,weekOffset=0,view='gym',selected='',staffMap=new Map(),resourceMap=new Map(),weekSessions=[];

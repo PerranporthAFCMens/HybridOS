@@ -3,7 +3,7 @@
   const KEY='sb_publishable_sxWDz2XL-BB5oXbPOR-1zg_XROZYWdD';
   async function init(){
     try{
-      const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm');
       const sb=mod.createClient(URL,KEY);
       const{data:{session}}=await sb.auth.getSession();if(!session)return;
       const requestedGymId=new URLSearchParams(location.search).get('gym_id')||sessionStorage.getItem('hybrid-gym-id')||'';
