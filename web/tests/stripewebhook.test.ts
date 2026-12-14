@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paymentMethodId, safeEqual, sign, subscriptionIdOf, verifySignature } from '../../supabase/functions/stripe-webhook/index';
+import { packPaymentProblem, paymentMethodId, safeEqual, sign, subscriptionIdOf, verifySignature } from '../../supabase/functions/stripe-webhook/index';
 
 const secret = 'whsec_test_123';
 const body = JSON.stringify({ id: 'evt_1', type: 'invoice.paid' });
@@ -57,5 +57,21 @@ describe('reading an invoice', () => {
     expect(paymentMethodId('pm_1AbC')).toBe('pm_1AbC');
     expect(paymentMethodId({ id: 'pm_2', card: { brand: 'mastercard', last4: '4444' } })).toBe('pm_2');
     expect(paymentMethodId(undefined)).toBe('');
+  });
+});
+
+describe('a paid class pack is only given through the gym\'s own Stripe account', () => {
+  it('accepts a payment through the gym\'s own account', () => {
+    expect(packPaymentProblem('acct_gymA', 'acct_gymA')).toBeNull();
+  });
+  it('refuses a payment made through another gym\'s account', () => {
+    expect(packPaymentProblem('acct_gymB', 'acct_gymA')).not.toBeNull();
+  });
+  it('refuses a payment that names no Stripe account', () => {
+    expect(packPaymentProblem('', 'acct_gymA')).not.toBeNull();
+  });
+  it('refuses when the gym has no Stripe account', () => {
+    expect(packPaymentProblem('acct_gymA', '')).not.toBeNull();
+    expect(packPaymentProblem('', '')).not.toBeNull();
   });
 });
